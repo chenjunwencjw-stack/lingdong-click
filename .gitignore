@@ -1,0 +1,12 @@
+.DS_Store
+build/
+DerivedData/
+*.dSYM/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+
+# Keep only the current distributable disk image.
+*.dmg
+!dist/
+!dist/PathCopy.dmg
