@@ -13,9 +13,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private let presentationRequestPasteboard = NSPasteboard(
         name: NSPasteboard.Name(SharedConstants.presentationRequestPasteboardName)
     )
+    private let folderRequestPasteboard = NSPasteboard(
+        name: NSPasteboard.Name(SharedConstants.folderRequestPasteboardName)
+    )
     private var lastWorkbookRequest: String?
     private var lastWordRequest: String?
     private var lastPresentationRequest: String?
+    private var lastFolderRequest: String?
 
     static func main() {
         let application = NSApplication.shared
@@ -33,7 +37,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         buildMenu()
         checkFirstLaunch()
-        Timer.scheduledTimer(timeInterval: 0.5, target: self, selector: #selector(processOfficeRequests), userInfo: nil, repeats: true)
+        Timer.scheduledTimer(timeInterval: 0.5, target: self, selector: #selector(processCreationRequests), userInfo: nil, repeats: true)
     }
 
     private func buildMenu() {
@@ -61,7 +65,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func showUsageAlert() {
         let alert = NSAlert()
         alert.messageText = "\(SharedConstants.appName) 已就绪"
-        alert.informativeText = "在 Finder 中选中文件或文件夹，右键菜单中可选择「复制绝对路径」、「创建EXCLE」、「创建WORD」或「创建PPT」。创建操作会在当前目录生成对应的空白文件。\n\n首次使用如果看不到菜单，请打开系统设置 → 扩展 → 添加的扩展 → 勾选「\(SharedConstants.appName)」。"
+        alert.informativeText = "在 Finder 中选中文件或文件夹，右键菜单中可选择「复制绝对路径」、「创建EXCLE」、「创建WORD」、「创建PPT」或「创建文件夹」。创建操作会在当前目录生成对应的空白文件或文件夹。\n\n首次使用如果看不到菜单，请打开系统设置 → 扩展 → 添加的扩展 → 勾选「\(SharedConstants.appName)」。"
         alert.alertStyle = .informational
         alert.addButton(withTitle: "知道了")
         alert.runModal()
@@ -71,10 +75,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.terminate(nil)
     }
 
-    @objc private func processOfficeRequests() {
+    @objc private func processCreationRequests() {
         processWorkbookRequest()
         processWordRequest()
         processPresentationRequest()
+        processFolderRequest()
     }
 
     private func processWorkbookRequest() {
@@ -125,6 +130,38 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             NSLog("Created blank PowerPoint presentation at %@", presentationURL.path)
         } catch {
             NSLog("Failed to create blank PowerPoint presentation in %@: %@", directoryPath, error.localizedDescription)
+        }
+    }
+
+    private func processFolderRequest() {
+        guard let directoryPath = directoryPathFromNewRequest(
+            on: folderRequestPasteboard,
+            type: SharedConstants.folderRequestPasteboardType,
+            lastRequest: &lastFolderRequest
+        ) else {
+            return
+        }
+
+        do {
+            let folderURL = try createFolder(in: URL(fileURLWithPath: directoryPath, isDirectory: true))
+            NSLog("Created folder at %@", folderURL.path)
+        } catch {
+            NSLog("Failed to create folder in %@: %@", directoryPath, error.localizedDescription)
+        }
+    }
+
+    private func createFolder(in directory: URL) throws -> URL {
+        let fileManager = FileManager.default
+        var index = 1
+
+        while true {
+            let suffix = index == 1 ? "" : " \(index)"
+            let folderURL = directory.appendingPathComponent("新建文件夹\(suffix)", isDirectory: true)
+            if !fileManager.fileExists(atPath: folderURL.path) {
+                try fileManager.createDirectory(at: folderURL, withIntermediateDirectories: false)
+                return folderURL
+            }
+            index += 1
         }
     }
 

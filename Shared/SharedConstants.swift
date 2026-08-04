@@ -10,6 +10,8 @@ enum SharedConstants {
     static let wordRequestPasteboardType = "com.lingdongclick.word-request.directory"
     static let presentationRequestPasteboardName = "com.lingdongclick.presentation-request"
     static let presentationRequestPasteboardType = "com.lingdongclick.presentation-request.directory"
+    static let folderRequestPasteboardName = "com.lingdongclick.folder-request"
+    static let folderRequestPasteboardType = "com.lingdongclick.folder-request.directory"
     enum SettingsKey: String {
         case defaultFormat = "defaultFormat"
         case multiSelectSeparator = "multiSelectSeparator"

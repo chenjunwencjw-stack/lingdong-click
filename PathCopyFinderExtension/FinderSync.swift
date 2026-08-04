@@ -13,6 +13,9 @@ class FinderSync: FIFinderSync {
     private let presentationRequestPasteboard = NSPasteboard(
         name: NSPasteboard.Name(SharedConstants.presentationRequestPasteboardName)
     )
+    private let folderRequestPasteboard = NSPasteboard(
+        name: NSPasteboard.Name(SharedConstants.folderRequestPasteboardName)
+    )
 
     override init() {
         super.init()
@@ -35,7 +38,7 @@ class FinderSync: FIFinderSync {
     }
 
     override var toolbarItemToolTip: String {
-        return "复制路径或创建空白 Office 文件"
+        return "复制路径、创建文件夹或空白 Office 文件"
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
@@ -76,6 +79,14 @@ class FinderSync: FIFinderSync {
         createPresentationItem.target = self
         menu.addItem(createPresentationItem)
 
+        let createFolderItem = NSMenuItem(
+            title: "创建文件夹",
+            action: #selector(createFolder(_:)),
+            keyEquivalent: ""
+        )
+        createFolderItem.target = self
+        menu.addItem(createFolderItem)
+
         return menu
     }
 
@@ -112,6 +123,13 @@ class FinderSync: FIFinderSync {
         postCreateRequest(
             to: presentationRequestPasteboard,
             type: SharedConstants.presentationRequestPasteboardType
+        )
+    }
+
+    @objc private func createFolder(_ sender: NSMenuItem) {
+        postCreateRequest(
+            to: folderRequestPasteboard,
+            type: SharedConstants.folderRequestPasteboardType
         )
     }
 
